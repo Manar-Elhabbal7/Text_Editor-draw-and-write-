@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_speed_dial/flutter_speed_dial.dart';
 
 class Editor extends StatefulWidget {
   const Editor({super.key});
@@ -68,27 +69,31 @@ class _EditorState extends State<Editor> {
         ],
       ),
 
-      
-      floatingActionButton: Column(
-        mainAxisSize: MainAxisSize.min,
+      // ✅ Animated Floating Action Button (SpeedDial)
+      floatingActionButton: SpeedDial(
+        icon: Icons.add,
+        activeIcon: Icons.close,
+        backgroundColor: Colors.white,
+        foregroundColor: Colors.black54,
+        overlayColor: Colors.black,
+        overlayOpacity: 0.4,
+        spacing: 12,
+        spaceBetweenChildren: 12,
         children: [
-          FloatingActionButton(
-            heroTag: "brush",
+          SpeedDialChild(
+            child: const Icon(Icons.text_fields, color: Colors.black54),
             backgroundColor: Colors.white,
-            child: const Icon(Icons.brush, color: Colors.black54),
-            tooltip: "Brush",
-            onPressed: () {
-              // TODO: brush logic
+            
+            onTap: () {
+              // TODO: text logic
             },
           ),
-          const SizedBox(height: 10),
-          FloatingActionButton(
-            heroTag: "add",
+          SpeedDialChild(
+            child: const Icon(Icons.brush, color: Colors.black54),
             backgroundColor: Colors.white,
-            child: const Icon(Icons.add, color: Colors.black54),
-            tooltip: "Add",
-            onPressed: () {
-              // TODO: add logic
+            
+            onTap: () {
+              // TODO: brush logic
             },
           ),
         ],
