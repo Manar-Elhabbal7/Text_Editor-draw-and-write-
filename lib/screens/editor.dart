@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_speed_dial/flutter_speed_dial.dart';
 import 'package:texteditor/widgets/bottom_bar.dart';
+import 'package:texteditor/widgets/color_picker.dart';
 import 'package:texteditor/widgets/text.dart';
 
 class TextItem {
@@ -66,7 +67,7 @@ class _EditorState extends State<Editor> {
   double _defaultSize = 16.0;
   FontWeight _defaultFontWeight = FontWeight.normal;
   TextAlign _defaultTextAlign = TextAlign.left;
-  Color _defaultBackgroundColor = Colors.transparent;
+  Color _defaultBackgroundColor = Colors.black87;
   Color _defaultTextColor = Colors.white;
   String _defaultFontFamily = 'Roboto';
 
@@ -141,14 +142,6 @@ class _EditorState extends State<Editor> {
     });
   }
 
-  void _updateSelectedText(TextItem updatedItem) {
-    if (_selectedTextIndex != null) {
-      setState(() {
-        _texts[_selectedTextIndex!] = updatedItem;
-        _saveState();
-      });
-    }
-  }
 
   void _removeAll() {
     setState(() {
@@ -184,7 +177,7 @@ class _EditorState extends State<Editor> {
         }
       },
       child: Scaffold(
-        backgroundColor: Colors.black87,
+        backgroundColor: _defaultBackgroundColor,
         appBar: AppBar(
           backgroundColor: Colors.white,
           elevation: 2,
@@ -202,8 +195,16 @@ class _EditorState extends State<Editor> {
             IconButton(
               icon: const Icon(Icons.format_color_fill, color: Colors.black54),
               tooltip: 'Background',
-              onPressed: () {
-                // todo : change background
+              onPressed: () async {
+                final newColor = await showAppColorPicker(
+                  context,
+                  initialColor: _defaultBackgroundColor
+                );
+                if(newColor != null){
+                  setState((){
+                      _defaultBackgroundColor = newColor;
+                  });
+                }
               },
             ),
             IconButton(
@@ -409,10 +410,15 @@ class _EditorState extends State<Editor> {
                 onStyle: (){},
                 onAlign: (){},
                 onHighlight: (){},
-                onTextColor: () {  },
+                onTextColor: () {},
                 onCopy: (){},
-                onRestore:(){}, 
-                onFont: () {  },
+                onRestore:(){
+                  setState(() {
+                    //todo : background of text container restored
+                    _defaultBackgroundColor =Colors.black87;
+                  });
+                }, 
+                onFont: () {},
               ),
             ),
           ),
