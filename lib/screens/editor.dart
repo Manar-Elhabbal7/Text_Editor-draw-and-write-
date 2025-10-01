@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_speed_dial/flutter_speed_dial.dart';
+import 'package:texteditor/widgets/bottom_bar.dart';
+import 'package:texteditor/widgets/text.dart';
 
 class Editor extends StatefulWidget {
   const Editor({super.key});
@@ -9,10 +11,31 @@ class Editor extends StatefulWidget {
 }
 
 class _EditorState extends State<Editor> {
+  final controller = TextEditingController();
+  List<String> _texts = [];
+  
+
+
+  @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
+  }
+
+  void _addText(String text){
+      //todo : add text
+  }
+
+  void undo(){
+    //todo : undo
+  }
+  void _redo() {
+    //todo : redo
+  }
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: Colors.black87,
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 2,
@@ -25,7 +48,10 @@ class _EditorState extends State<Editor> {
           icon: const Icon(Icons.delete, color: Colors.black54),
           tooltip: 'Remove all',
           onPressed: () {
-            // TODO: recycle bin logic
+            // todo : remove all
+            setState(() {
+              _texts.clear();
+            });
           },
         ),
         actions: [
@@ -33,31 +59,29 @@ class _EditorState extends State<Editor> {
             icon: const Icon(Icons.format_color_fill, color: Colors.black54),
             tooltip: 'Background',
             onPressed: () {
-              // TODO: background change logic
+              // todo : change background
             },
           ),
           IconButton(
             icon: const Icon(Icons.undo, color: Colors.black54),
             tooltip: 'Undo',
-            onPressed: () {
-              // TODO: undo logic
-            },
+            onPressed: () => undo(),
           ),
           IconButton(
             icon: const Icon(Icons.redo, color: Colors.black54),
             tooltip: 'Redo',
-            onPressed: () {
-              // TODO: redo logic
-            },
+            onPressed: () => _redo(),
           ),
+
           PopupMenuButton<String>(
             onSelected: (value) {
+              // todo : save
               if (value == 'new') {
-                // TODO: new page logic
+                setState(() => _texts.clear());
               } else if (value == 'save') {
-                // TODO: save page logic
+                // todo : save page
               } else if (value == 'all') {
-                // TODO: show all pages logic
+                // todo : show all pages
               }
             },
             itemBuilder: (context) => const [
@@ -69,7 +93,42 @@ class _EditorState extends State<Editor> {
         ],
       ),
 
-      // ✅ Animated Floating Action Button (SpeedDial)
+      body: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(16),
+        child: _texts.isEmpty
+            ? const Center(
+                child: Text(
+                  "",
+                  style: TextStyle(color: Colors.white54, fontSize: 20),
+                ),
+              )
+            : SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: _texts
+                      .map(
+                        (txt) => Container(
+                          margin: const EdgeInsets.symmetric(vertical: 8),
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: Colors.white10,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Text(
+                            txt,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 22,
+                            ),
+                          ),
+                        ),
+                      )
+                      .toList(),
+                ),
+              ),
+      ),
+
       floatingActionButton: SpeedDial(
         icon: Icons.add,
         activeIcon: Icons.close,
@@ -83,81 +142,59 @@ class _EditorState extends State<Editor> {
           SpeedDialChild(
             child: const Icon(Icons.text_fields, color: Colors.black54),
             backgroundColor: Colors.white,
-            
             onTap: () {
-              // TODO: text logic
+              showDialog(
+                context: context,
+                builder: (_) => TextDialog(
+                  onSubmit: (text) {
+                    setState(() {
+                      _texts.add(text);
+                    });
+                  },
+                ),
+              );
             },
           ),
           SpeedDialChild(
             child: const Icon(Icons.brush, color: Colors.black54),
             backgroundColor: Colors.white,
-            
             onTap: () {
-              // TODO: brush logic
+              // todo: brush tool
             },
           ),
         ],
       ),
 
-      bottomNavigationBar: BottomAppBar(
-        color: Colors.white,
-        shape: const CircularNotchedRectangle(),
-        elevation: 4,
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          child: Row(
-            children: [
-              IconButton(
-                icon: const Icon(Icons.text_increase, color: Colors.black54),
-                tooltip: 'Increase Size',
-                onPressed: () {
-                  // TODO: increase font size
-                },
-              ),
-              IconButton(
-                icon: const Icon(Icons.text_decrease, color: Colors.black54),
-                tooltip: 'Decrease Size',
-                onPressed: () {
-                  // TODO: decrease font size
-                },
-              ),
-              IconButton(
-                icon: const Icon(Icons.format_bold, color: Colors.black54),
-                tooltip: 'Bold',
-                onPressed: () {
-                  // TODO: bold style
-                },
-              ),
-              IconButton(
-                icon: const Icon(Icons.format_align_center, color: Colors.black54),
-                tooltip: 'Alignment',
-                onPressed: () {
-                  // TODO: text alignment
-                },
-              ),
-              IconButton(
-                icon: const Icon(Icons.highlight, color: Colors.black54),
-                tooltip: 'Highlight',
-                onPressed: () {
-                  // TODO: highlight text
-                },
-              ),
-              IconButton(
-                icon: const Icon(Icons.copy, color: Colors.black54),
-                tooltip: 'Copy',
-                onPressed: () {
-                  // TODO: copy text
-                },
-              ),
-              IconButton(
-                icon: const Icon(Icons.refresh, color: Colors.black54),
-                tooltip: 'Restore Default',
-                onPressed: () {
-                  // TODO: restore default
-                },
-              ),
-            ],
+      bottomNavigationBar: Container(
+        margin: const EdgeInsets.only(left: 16, right: 16, bottom: 16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(15),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.2),
+              blurRadius: 8,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: BottomAppBar(
+          color: Colors.transparent,
+          elevation: 0,
+          shape: const CircularNotchedRectangle(),
+          notchMargin: 8,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 10),
+            child: EditorToolbar(
+              onSize: () => print("Size pressed"),
+              onStyle: () => print("Style pressed"),
+              onAlign: () => print("Align pressed"),
+              onHighlight: () => print("Highlight pressed"),
+              onFont: () => print("Font pressed"),
+              onTextColor: () => print("TextColor pressed"),
+              onCopy: () => print("Copy pressed"),
+              onRestore: () => print("Restore pressed"),
+            ),
           ),
         ),
       ),
