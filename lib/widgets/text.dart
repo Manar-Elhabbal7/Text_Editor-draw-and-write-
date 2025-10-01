@@ -1,16 +1,28 @@
 import 'package:flutter/material.dart';
 
 class TextDialog extends StatefulWidget {
+  final String? initialText; // النص اللي ييجي من العنصر المحدد
   final Function(String) onSubmit;
 
-  const TextDialog({super.key, required this.onSubmit});
+  const TextDialog({
+    super.key,
+    this.initialText,
+    required this.onSubmit,
+  });
 
   @override
   State<TextDialog> createState() => _TextDialogState();
 }
 
 class _TextDialogState extends State<TextDialog> {
-  final TextEditingController _controller = TextEditingController();
+  late TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    // حط القيمة اللي جت من initialText لو موجودة
+    _controller = TextEditingController(text: widget.initialText ?? "");
+  }
 
   @override
   void dispose() {
@@ -21,10 +33,15 @@ class _TextDialogState extends State<TextDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text("Enter Text"),
+      title: Text(widget.initialText == null ? "Enter Text" : "Edit Text"),
       content: TextField(
         controller: _controller,
+        autofocus: true,
         decoration: const InputDecoration(hintText: "Write something..."),
+        onSubmitted: (value) { // كمان يحفظ لما تضغط Enter
+          widget.onSubmit(value);
+          Navigator.pop(context);
+        },
       ),
       actions: [
         TextButton(
