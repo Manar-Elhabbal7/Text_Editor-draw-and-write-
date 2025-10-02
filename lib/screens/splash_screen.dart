@@ -71,9 +71,9 @@ class _SplashScreenState extends State<SplashScreen>
               child: const Text(
                 "Text Editor",
                 style: TextStyle(
-                  fontSize: 28,
+                  fontSize: 30,
                   fontWeight: FontWeight.bold,
-                  letterSpacing: 1.5,
+                  letterSpacing: 1,
                 ),
               ),
             ),

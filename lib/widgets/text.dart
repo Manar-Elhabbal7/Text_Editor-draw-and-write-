@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 class TextDialog extends StatefulWidget {
-  final String? initialText; // النص اللي ييجي من العنصر المحدد
+  final String? initialText;  
   final Function(String) onSubmit;
 
   const TextDialog({
@@ -20,7 +20,6 @@ class _TextDialogState extends State<TextDialog> {
   @override
   void initState() {
     super.initState();
-    // حط القيمة اللي جت من initialText لو موجودة
     _controller = TextEditingController(text: widget.initialText ?? "");
   }
 
@@ -37,8 +36,8 @@ class _TextDialogState extends State<TextDialog> {
       content: TextField(
         controller: _controller,
         autofocus: true,
-        decoration: const InputDecoration(hintText: "Write something..."),
-        onSubmitted: (value) { // كمان يحفظ لما تضغط Enter
+        decoration: const InputDecoration(hintText: "Write Text here ..."),
+        onSubmitted: (value) {
           widget.onSubmit(value);
           Navigator.pop(context);
         },

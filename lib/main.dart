@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:texteditor/screens/splash_screen.dart';
 
 void main(){
-      runApp(TextEditor());
+    runApp(TextEditor());
 }
 class TextEditor extends StatelessWidget {
   const TextEditor({super.key});

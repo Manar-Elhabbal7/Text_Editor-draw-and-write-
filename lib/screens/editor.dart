@@ -11,7 +11,7 @@ class TextItem {
   double size;
   FontWeight fontWeight;
   TextAlign textAlign;
-  Color backgroundColor;
+  Color backgroundText;
   Color textColor;
   String fontFamily;
   
@@ -21,7 +21,7 @@ class TextItem {
     this.size = 16.0,
     this.fontWeight = FontWeight.normal,
     this.textAlign = TextAlign.left,
-    this.backgroundColor = Colors.transparent,
+    this.backgroundText = Colors.transparent,
     this.textColor = Colors.white,
     this.fontFamily = 'Roboto',
   });
@@ -32,7 +32,7 @@ class TextItem {
     double? size,
     FontWeight? fontWeight,
     TextAlign? textAlign,
-    Color? backgroundColor,
+    Color? backgroundText,
     Color? textColor,
     String? fontFamily,
   }) {
@@ -42,7 +42,7 @@ class TextItem {
       size: size ?? this.size,
       fontWeight: fontWeight ?? this.fontWeight,
       textAlign: textAlign ?? this.textAlign,
-      backgroundColor: backgroundColor ?? this.backgroundColor,
+      backgroundText: backgroundText ?? this.backgroundText,
       textColor: textColor ?? this.textColor,
       fontFamily: fontFamily ?? this.fontFamily,
     );
@@ -108,7 +108,7 @@ class _EditorState extends State<Editor> {
         size: _defaultSize,
         fontWeight: _defaultFontWeight,
         textAlign: _defaultTextAlign,
-        backgroundColor: _defaultBackgroundColor,
+        backgroundText: Colors.white.withOpacity(0.3),
         textColor: _defaultTextColor,
         fontFamily: _defaultFontFamily,
       ));
@@ -142,7 +142,6 @@ class _EditorState extends State<Editor> {
     });
   }
 
-
   void _removeAll() {
     setState(() {
       _texts.clear();
@@ -159,6 +158,79 @@ class _EditorState extends State<Editor> {
         _saveState();
       });
     }
+  }
+
+  // Toolbar Functions
+  void _increaseSize() {
+    if (_selectedTextIndex != null) {
+      setState(() {
+        double newSize = _texts[_selectedTextIndex!].size + 2;
+        _texts[_selectedTextIndex!] =
+            _texts[_selectedTextIndex!].copyWith(size: newSize);
+        _saveState();
+      });
+    }
+  }
+
+  void _decreaseSize() {
+    if (_selectedTextIndex != null) {
+      setState(() {
+        double newSize = _texts[_selectedTextIndex!].size - 2;
+        if (newSize < 8) newSize = 8; // minimum size
+        _texts[_selectedTextIndex!] =
+            _texts[_selectedTextIndex!].copyWith(size: newSize);
+        _saveState();
+      });
+    }
+  }
+
+
+  void _changeHighlight() async {
+    if (_selectedTextIndex == null) return;
+    
+    final newColor = await showAppColorPicker(
+      context,
+      initialColor: _texts[_selectedTextIndex!].backgroundText,
+    );
+    
+    if (newColor != null) {
+      setState(() {
+        _texts[_selectedTextIndex!] = _texts[_selectedTextIndex!]
+            .copyWith(backgroundText: newColor);
+        _saveState();
+      });
+    }
+  }
+
+  void _changeTextColor() async {
+    if (_selectedTextIndex == null) return;
+    
+    final newColor = await showAppColorPicker(
+      context,
+      initialColor: _texts[_selectedTextIndex!].textColor,
+    );
+    
+    if (newColor != null) {
+      setState(() {
+        _texts[_selectedTextIndex!] = _texts[_selectedTextIndex!]
+            .copyWith(textColor: newColor);
+        _saveState();
+      });
+    }
+  }
+
+  
+
+  void _copySelectedText() {
+    if (_selectedTextIndex == null) return;
+    
+    setState(() {
+      final original = _texts[_selectedTextIndex!];
+      _texts.add(original.copyWith(
+        position: Offset(original.position.dx + 20, original.position.dy + 20),
+      ));
+      _saveState();
+    });
   }
 
   @override
@@ -285,7 +357,7 @@ class _EditorState extends State<Editor> {
                               child: Container(
                                 padding: const EdgeInsets.all(12),
                                 decoration: BoxDecoration(
-                                  color: item.backgroundColor.withOpacity(0.7),
+                                  color: item.backgroundText.withOpacity(0.7),
                                   borderRadius: BorderRadius.circular(10),
                                 ),
                                 child: Text(
@@ -305,7 +377,7 @@ class _EditorState extends State<Editor> {
                               child: Container(
                                 padding: const EdgeInsets.all(12),
                                 decoration: BoxDecoration(
-                                  color: item.backgroundColor,
+                                  color: item.backgroundText,
                                   borderRadius: BorderRadius.circular(10),
                                 ),
                                 child: Text(
@@ -327,7 +399,7 @@ class _EditorState extends State<Editor> {
                             child: Container(
                               padding: const EdgeInsets.all(12),
                               decoration: BoxDecoration(
-                                color: item.backgroundColor,
+                                color: item.backgroundText,
                                 borderRadius: BorderRadius.circular(10),
                                 border: Border.all(
                                   color: isSelected ? Colors.blue : Colors.white24,
@@ -405,21 +477,25 @@ class _EditorState extends State<Editor> {
             notchMargin: 8,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 10),
-              child: EditorToolbar(
-                onSize: () {},
-                onStyle: (){},
-                onAlign: (){},
-                onHighlight: (){},
-                onTextColor: () {},
-                onCopy: (){},
-                onRestore:(){
-                  setState(() {
-                    //todo : background of text container restored
-                    _defaultBackgroundColor =Colors.black87;
-                  });
-                }, 
-                onFont: () {},
-              ),
+              child:EditorToolbar(
+                  onIncreaseSize: _increaseSize,
+                  onDecreaseSize: _decreaseSize,
+                  currentSize: _selectedTextIndex != null
+                      ? _texts[_selectedTextIndex!].size
+                      : _defaultSize,
+                  onStyle: () {},
+                  onAlign: () {},
+                  onHighlight: _changeHighlight,
+                  onTextColor: _changeTextColor,
+                  onCopy: _copySelectedText,
+                  onRestore: () {
+                    setState(() {
+                      _defaultBackgroundColor = Colors.black87;
+                    });
+                  },
+                  onFont: () {},
+                ),
+
             ),
           ),
         ),
