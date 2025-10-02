@@ -1,10 +1,18 @@
 import 'package:flutter/material.dart';
 
+
 BoxDecoration _toolbarBoxDecoration() => BoxDecoration(
-      border: Border.all(color: Colors.grey.shade400, width: 1.5),
-      borderRadius: BorderRadius.circular(12),
-      color: Colors.white,
-    );
+  color: Colors.white,
+  borderRadius: BorderRadius.circular(12),
+  boxShadow: [
+    BoxShadow(
+      color: Colors.grey.withOpacity(0.2),
+      spreadRadius: 1,
+      blurRadius: 4,
+      offset: const Offset(0, 2),
+    ),
+  ],
+);
 
 class FontSizeController extends StatelessWidget {
   final VoidCallback onIncrease;
@@ -18,39 +26,80 @@ class FontSizeController extends StatelessWidget {
     required this.currentSize,
   });
 
+  
+  Widget _buildSizeButton({
+    required IconData icon,
+    required VoidCallback onPressed,
+    required String tooltip,
+  }) {
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: Colors.transparent, 
+        child: InkWell(
+          onTap: onPressed,
+          borderRadius: BorderRadius.circular(8),
+          child: Container(
+            
+            padding: const EdgeInsets.all(4.0),
+            child: Icon(
+              icon,
+              size: 20, 
+              color: Colors.black87,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       decoration: _toolbarBoxDecoration(),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Text("Size", style: TextStyle(fontWeight: FontWeight.bold)),
-          const SizedBox(width: 6),
-          IconButton(
-            icon: const Icon(Icons.remove, size: 18),
-            onPressed: onDecrease,
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(),
+          const Text(
+            "Size", 
+            style: TextStyle(
+              fontWeight: FontWeight.w600, 
+              fontSize: 15,
+              color: Colors.black87,
+            ),
           ),
+          const SizedBox(width: 8),
+
+          
+          _buildSizeButton(
+            icon: Icons.remove,
+            onPressed: onDecrease,
+            tooltip: 'Decrease Font Size',
+          ),
+
+          
           Container(
-            margin: const EdgeInsets.symmetric(horizontal: 6),
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            margin: const EdgeInsets.symmetric(horizontal: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6), 
             decoration: BoxDecoration(
-              color: Colors.grey.shade200,
-              borderRadius: BorderRadius.circular(6),
+              color: Colors.blue.shade50, 
+              borderRadius: BorderRadius.circular(8), 
             ),
             child: Text(
               currentSize.toInt().toString(),
-              style: const TextStyle(fontWeight: FontWeight.bold),
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 16, 
+                color: Colors.blue.shade700, 
+              ),
             ),
           ),
-          IconButton(
-            icon: const Icon(Icons.add, size: 18),
+
+          _buildSizeButton(
+            icon: Icons.add,
             onPressed: onIncrease,
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(),
+            tooltip: 'Increase Font Size',
           ),
         ],
       ),

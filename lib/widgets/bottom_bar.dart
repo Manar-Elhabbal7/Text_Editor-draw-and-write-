@@ -1,49 +1,52 @@
 import 'package:flutter/material.dart';
-import 'package:texteditor/widgets/font_size_controllor.dart';
-import 'package:texteditor/widgets/format_text_controllor.dart';
 
 class EditorToolbar extends StatelessWidget {
   final VoidCallback onIncreaseSize;
   final VoidCallback onDecreaseSize;
   final double currentSize;
-  final VoidCallback onAlign;
-  final VoidCallback onHighlight;
-  final VoidCallback onTextColor;
-  final VoidCallback onCopy;
-  final VoidCallback onRestore;
 
   const EditorToolbar({
     super.key,
     required this.onIncreaseSize,
     required this.onDecreaseSize,
     required this.currentSize,
-    required this.onAlign,
-    required this.onHighlight,
-    required this.onTextColor,
-    required this.onCopy,
-    required this.onRestore
-    , required FormatTextController formatTextController,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Wrap(
-      spacing: 12,
-      runSpacing: 8,
-      alignment: WrapAlignment.spaceBetween,
-      children: [
-        FontSizeController(
-          onIncrease: onIncreaseSize,
-          onDecrease: onDecreaseSize,
-          currentSize: currentSize,
-        ),
-        
-        IconButton(tooltip : 'Alignment',icon: const Icon(Icons.format_align_center), onPressed: onAlign),
-        IconButton(tooltip : 'Highlight',icon: const Icon(Icons.highlight), onPressed: onHighlight),
-        IconButton(tooltip : 'Text color',icon: const Icon(Icons.color_lens), onPressed: onTextColor),
-        IconButton(tooltip : 'Copy',icon: const Icon(Icons.copy), onPressed: onCopy),
-        IconButton(tooltip : 'Restore background',icon: const Icon(Icons.restore), onPressed: onRestore),
-      ],
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        border: Border.all(color: Colors.grey.shade400),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Text(
+            "Size",
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(width: 8),
+          IconButton(
+            icon: const Icon(Icons.remove, size: 20),
+            onPressed: onDecreaseSize,
+            tooltip: "Decrease",
+          ),
+          Text(
+            currentSize.toInt().toString(),
+            style: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          IconButton(
+            icon: const Icon(Icons.add, size: 20),
+            onPressed: onIncreaseSize,
+            tooltip: "Increase",
+          ),
+        ],
+      ),
     );
   }
 }
