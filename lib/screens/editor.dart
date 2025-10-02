@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_speed_dial/flutter_speed_dial.dart';
+import 'package:texteditor/widgets/alignment_conroller.dart';
 import 'package:texteditor/widgets/bottom_bar.dart';
 import 'package:texteditor/widgets/color_picker.dart';
+import 'package:texteditor/widgets/format_text_controllor.dart';
 import 'package:texteditor/widgets/text.dart';
 
 class TextItem {
@@ -14,6 +16,7 @@ class TextItem {
   Color backgroundText;
   Color textColor;
   String fontFamily;
+  Set<TextDecoration> decoration; // Added for underline and strikethrough
   
   TextItem({
     required this.text,
@@ -24,6 +27,7 @@ class TextItem {
     this.backgroundText = Colors.transparent,
     this.textColor = Colors.white,
     this.fontFamily = 'Roboto',
+    this.decoration = const <TextDecoration>{}, // Initialize decoration
   });
   
   TextItem copyWith({
@@ -35,6 +39,7 @@ class TextItem {
     Color? backgroundText,
     Color? textColor,
     String? fontFamily,
+    Set<TextDecoration>? decoration,
   }) {
     return TextItem(
       text: text ?? this.text,
@@ -45,6 +50,7 @@ class TextItem {
       backgroundText: backgroundText ?? this.backgroundText,
       textColor: textColor ?? this.textColor,
       fontFamily: fontFamily ?? this.fontFamily,
+      decoration: decoration ?? this.decoration,
     );
   }
 }
@@ -218,7 +224,61 @@ class _EditorState extends State<Editor> {
       });
     }
   }
+  
+  void _toggleDecoration(TextDecoration decoration) {
+    if (_selectedTextIndex == null) return;
+    setState(() {
+      final currentDecorations = Set<TextDecoration>.from(_texts[_selectedTextIndex!].decoration);
+      
+      if (currentDecorations.contains(decoration)) {
+        currentDecorations.remove(decoration);
+      } else {
+        currentDecorations.add(decoration);
+      }
+      
+      _texts[_selectedTextIndex!] = _texts[_selectedTextIndex!]
+          .copyWith(decoration: currentDecorations);
+      _saveState();
+    });
+  }
+  
+  void _toggleBold() {
+    if (_selectedTextIndex == null) return;
+    setState(() {
+      final currentWeight = _texts[_selectedTextIndex!].fontWeight;
+      final newWeight = currentWeight == FontWeight.bold ? FontWeight.normal : FontWeight.bold;
+      _texts[_selectedTextIndex!] = _texts[_selectedTextIndex!]
+          .copyWith(fontWeight: newWeight);
+      _saveState();
+    });
+  }
 
+  void _toggleItalic() {
+    // Note: Flutter doesn't have a direct 'italic' FontWeight.
+    // We typically use FontStyle.italic, but TextItem only stores FontWeight.
+    // To support this, TextItem would need a FontStyle property.
+    // For now, this serves as a placeholder.
+    print('Italic toggle needs FontStyle in TextItem');
+  }
+
+  void _toggleUnderline() {
+    _toggleDecoration(TextDecoration.underline);
+  }
+
+  void _toggleStrike() {
+    _toggleDecoration(TextDecoration.lineThrough);
+  }
+
+  void _setNormalFormat() {
+    if (_selectedTextIndex == null) return;
+    setState(() {
+      _texts[_selectedTextIndex!] = _texts[_selectedTextIndex!].copyWith(
+        fontWeight: FontWeight.normal,
+        decoration: const <TextDecoration>{},
+      );
+      _saveState();
+    });
+  }
   
 
   void _copySelectedText() {
@@ -368,6 +428,7 @@ class _EditorState extends State<Editor> {
                                     fontSize: item.size,
                                     fontWeight: item.fontWeight,
                                     fontFamily: item.fontFamily,
+                                    decoration: TextDecoration.combine(item.decoration.toList()),
                                   ),
                                 ),
                               ),
@@ -388,6 +449,7 @@ class _EditorState extends State<Editor> {
                                     fontSize: item.size,
                                     fontWeight: item.fontWeight,
                                     fontFamily: item.fontFamily,
+                                    decoration: TextDecoration.combine(item.decoration.toList()),
                                   ),
                                 ),
                               ),
@@ -414,6 +476,7 @@ class _EditorState extends State<Editor> {
                                   fontSize: item.size,
                                   fontWeight: item.fontWeight,
                                   fontFamily: item.fontFamily,
+                                  decoration: TextDecoration.combine(item.decoration.toList()),
                                 ),
                               ),
                             ),
@@ -470,32 +533,66 @@ class _EditorState extends State<Editor> {
               ),
             ],
           ),
-          child: BottomAppBar(
-            color: Colors.transparent,
-            elevation: 0,
-            shape: const CircularNotchedRectangle(),
-            notchMargin: 8,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 10),
-              child:EditorToolbar(
-                  onIncreaseSize: _increaseSize,
-                  onDecreaseSize: _decreaseSize,
-                  currentSize: _selectedTextIndex != null
-                      ? _texts[_selectedTextIndex!].size
-                      : _defaultSize,
-                  onStyle: () {},
-                  onAlign: () {},
-                  onHighlight: _changeHighlight,
-                  onTextColor: _changeTextColor,
-                  onCopy: _copySelectedText,
-                  onRestore: () {
-                    setState(() {
-                      _defaultBackgroundColor = Colors.black87;
-                    });
-                  },
-                  onFont: () {},
-                ),
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            physics: const BouncingScrollPhysics(),
 
+            child: BottomAppBar(
+              color: Colors.transparent,
+              elevation: 0,
+              shape: const CircularNotchedRectangle(),
+              notchMargin: 8,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 10),
+                child :Row( // Use Row to place format controller and toolbar side-by-side
+                  children: [
+                    FormatTextController(
+                      onBold: _toggleBold,
+                      onItalic: _toggleItalic,
+                      onUnderline: _toggleUnderline,
+                      onStrike: _toggleStrike,
+                      onNormal: _setNormalFormat,
+                    ),
+
+                    const SizedBox(width: 20),
+
+                    EditorToolbar(
+                        onIncreaseSize: _increaseSize,
+                        onDecreaseSize: _decreaseSize,
+                        currentSize: _selectedTextIndex != null
+                            ? _texts[_selectedTextIndex!].size
+                            : _defaultSize,
+                        
+                        
+                        onAlign: () {
+                          AlignmentController(
+                          currentAlign: _selectedTextIndex != null
+                              ? _texts[_selectedTextIndex!].textAlign
+                              : _defaultTextAlign,
+                          onAlign: (align) {
+                            if (_selectedTextIndex != null) {
+                              setState(() {
+                                _texts[_selectedTextIndex!] =
+                                    _texts[_selectedTextIndex!].copyWith(textAlign: align);
+                              });
+                            }
+                          },
+                        );
+                        },
+                        onHighlight: _changeHighlight,
+                        onTextColor: _changeTextColor,
+                        onCopy: _copySelectedText,
+                        onRestore: () {
+                          setState(() {
+                            _defaultBackgroundColor = Colors.black87;
+                          });
+                        },
+                        formatTextController: FormatTextController(onBold: _toggleBold, onItalic: _toggleItalic, onUnderline: _toggleUnderline, onStrike: _toggleStrike, onNormal: _setNormalFormat),
+                      ),
+                  ],
+                ),
+            
+              ),
             ),
           ),
         ),
