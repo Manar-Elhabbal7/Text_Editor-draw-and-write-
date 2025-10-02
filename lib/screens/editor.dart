@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_speed_dial/flutter_speed_dial.dart';
-import 'package:texteditor/widgets/alignment_conroller.dart';
 import 'package:texteditor/widgets/bottom_bar.dart';
 import 'package:texteditor/widgets/color_picker.dart';
 import 'package:texteditor/widgets/format_text_controllor.dart';
@@ -565,19 +564,7 @@ class _EditorState extends State<Editor> {
                         
                         
                         onAlign: () {
-                          AlignmentController(
-                          currentAlign: _selectedTextIndex != null
-                              ? _texts[_selectedTextIndex!].textAlign
-                              : _defaultTextAlign,
-                          onAlign: (align) {
-                            if (_selectedTextIndex != null) {
-                              setState(() {
-                                _texts[_selectedTextIndex!] =
-                                    _texts[_selectedTextIndex!].copyWith(textAlign: align);
-                              });
-                            }
-                          },
-                        );
+                          
                         },
                         onHighlight: _changeHighlight,
                         onTextColor: _changeTextColor,
@@ -587,6 +574,8 @@ class _EditorState extends State<Editor> {
                             _defaultBackgroundColor = Colors.black87;
                           });
                         },
+                      
+        
                         formatTextController: FormatTextController(onBold: _toggleBold, onItalic: _toggleItalic, onUnderline: _toggleUnderline, onStrike: _toggleStrike, onNormal: _setNormalFormat),
                       ),
                   ],
