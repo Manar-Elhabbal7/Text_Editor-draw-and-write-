@@ -391,7 +391,7 @@ class _EditorState extends State<Editor> {
           backgroundColor: Colors.white,
           elevation: 2,
           title: const Text(
-            "Text Editor",
+            "Write and Draw ",
             style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
           ),
           centerTitle: true,
