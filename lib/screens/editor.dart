@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_speed_dial/flutter_speed_dial.dart';
-import 'package:texteditor/models/board.dart';
 import 'package:texteditor/models/text_item.dart';
 import 'package:texteditor/widgets/alignment_conroller.dart';
 import 'package:texteditor/widgets/bottom_bar.dart';
@@ -9,8 +8,6 @@ import 'package:texteditor/widgets/brush.dart';
 import 'package:texteditor/widgets/color_picker.dart';
 import 'package:texteditor/widgets/format_text_controllor.dart';
 import 'package:texteditor/widgets/text.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'dart:convert';
 
 
 class Editor extends StatefulWidget {
@@ -53,6 +50,10 @@ class _EditorState extends State<Editor> {
   List<Offset> _currentPoints = [];
   Offset? _dragStartPosition;
   Offset? _startTextPosition;
+
+  bool _isHandMode = false;
+  Offset? _boardOffset = Offset.zero;
+  Offset? _dragStartBoard;
 
   @override
   void initState() {
@@ -425,19 +426,7 @@ class _EditorState extends State<Editor> {
               tooltip: 'Redo',
               onPressed: _redo,
             ),
-            PopupMenuButton<String>(
-                    onSelected: (value) async {
-                      if (value == "save") {
-                        
-                      } else if (value == "all boards") {
-                        
-                      }
-                    },
-                    itemBuilder: (context) => [
-                      const PopupMenuItem(value: "save", child: Text("Save")),
-                      const PopupMenuItem(value: "all boards", child: Text("All boards")),
-                    ],
-                  )
+            
           ],
         ),
         body: GestureDetector(
@@ -449,7 +438,10 @@ class _EditorState extends State<Editor> {
             }
           },
           onPanStart: (details) {
-            if (_isBrushMode) {
+            if(_isHandMode){
+              _dragStartBoard = details.localPosition;
+            }
+            else if (_isBrushMode) {
               setState(() {
                 _currentPoints = [details.localPosition];
                 _strokes.add(
@@ -463,7 +455,16 @@ class _EditorState extends State<Editor> {
             }
           },
           onPanUpdate: (details) {
-            if (_isBrushMode) {
+            if (_isHandMode && _dragStartBoard != null) {
+                setState(() {
+                  final dx = details.localPosition.dx - _dragStartBoard!.dx;
+                  final dy = details.localPosition.dy - _dragStartBoard!.dy;
+                  _boardOffset = Offset(_boardOffset!.dx + dx, _boardOffset!.dy + dy);
+                  _dragStartBoard = details.localPosition;
+                });
+            } 
+            
+            else if (_isBrushMode) {
               setState(() {
                 _currentPoints.add(details.localPosition);
                 _strokes[_strokes.length - 1] = _strokes.last.copyWith(
@@ -475,14 +476,18 @@ class _EditorState extends State<Editor> {
             }
           },
           onPanEnd: (_) {
-            if (_isBrushMode) {
+            if(_isHandMode){
+              _dragStartBoard = null;
+            }
+            else if (_isBrushMode) {
               setState(() {
                 _currentPoints = [];
                 _saveState();
               });
             }
           },
-          child: RepaintBoundary(
+          child:Transform.translate(
+            offset: _boardOffset!,
             key: _globalKey,
             child: Stack(
               children: [
@@ -834,6 +839,21 @@ class _EditorState extends State<Editor> {
                         });
                       },
                     ),
+                    IconButton(
+                      tooltip: "move",
+                      icon: const Icon(Icons.pan_tool),
+                      onPressed :(){
+                        setState(() {
+                            _isHandMode = !_isHandMode;
+                            _isBrushMode = false;
+                            _isEraseMode = false;
+                            _selectedTextIndex = null;
+                          });
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text(_isHandMode ? 'Hand mode enabled' : 'Hand mode disabled')),
+                          );
+                      }
+                      )
                   ],
                 ),
               ),
