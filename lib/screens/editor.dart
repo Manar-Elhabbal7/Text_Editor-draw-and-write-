@@ -441,6 +441,7 @@ class _EditorState extends State<Editor> {
           ],
         ),
         body: GestureDetector(
+          behavior: HitTestBehavior.translucent,
           onTap: () {
             if (!_isBrushMode) {
               setState(() => _selectedTextIndex = null);

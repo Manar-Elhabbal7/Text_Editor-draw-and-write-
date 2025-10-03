@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:texteditor/models/text_item.dart';
 import 'package:texteditor/widgets/brush.dart';
-
+/*
 class BoardData {
   final List<TextItem> texts;
   final List<BrushStroke> strokes;
@@ -30,10 +30,10 @@ class BoardData {
           .map((t) => TextItem.fromJson(t as Map<String, dynamic>))
           .toList(),
       strokes: (json['strokes'] as List)
-          .map((s) => BrushStroke.fromJson(s as Map<String, dynamic>))
+          //.map((s) => BrushStroke.fromJson(s as Map<String, dynamic>))
           .toList(),
       backgroundColor: Color(json['backgroundColor'] as int),
       savedAt: DateTime.parse(json['savedAt'] as String),
     );
   }
-}
+}*/
