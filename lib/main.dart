@@ -15,3 +15,12 @@ class TextEditor extends StatelessWidget {
     );
   }
 }
+/*
+  //first : undo and redo not work for brush ,
+  second :eraser not work on default,
+  third : allow saving for the board 
+  //fourth : allow change eraser size 
+  //fifth : show banner for the mode 
+  //sixth : show snackbars for each state
+  //sivnth : write like no text when open 
+ */
